@@ -1,0 +1,118 @@
+# EP01 — AWS Foundation: Secure Access + Cost Guardrails + Audit Logging
+
+**Last updated:** 2026-02-16  
+**Time to complete:** ~45–90 minutes  
+**Goal:** Set up an AWS account the way a real cloud consultant would (secure, auditable, cost-controlled).
+
+---
+
+## Outcomes
+By the end, you will have:
+- Root account protected with MFA and no access keys
+- Daily access via IAM Identity Center (temporary credentials)
+- Cost protection: Free Tier alerts + monthly budgets (+ optional anomaly alerts)
+- CloudTrail multi-Region audit logs stored in S3
+
+---
+
+## Prerequisites
+- An AWS account you control
+- A password manager
+- MFA device (authenticator app or security key)
+- An email address for billing alerts (optional but recommended)
+
+---
+
+## Rules (Non-negotiables)
+- Do not use the root user for daily work.
+- Do not create root access keys.
+- Prefer temporary credentials (Identity Center / roles) over long-lived IAM user keys.
+
+---
+
+## Step-by-step
+
+### 1) Root user lockdown
+1. Store root email/password securely (password manager).
+2. Enable MFA on root.
+3. Ensure root has no access keys (delete if present).
+4. Confirm account contact info and add alternate contacts (billing/ops/security if possible).
+
+**Done when:** root has MFA + no access keys.
+
+---
+
+### 2) IAM Identity Center (daily access)
+1. Enable IAM Identity Center.
+2. Identity source: use Identity Center directory (simple start).
+3. Create group: `Admins`
+4. Create your user and add to `Admins`
+5. Create permission set: `Admin` (AdministratorAccess for now)
+6. Assign `Admins` group to the AWS account with `Admin` permission set
+7. Test sign-in via the Identity Center portal URL
+
+**Done when:** you can access AWS without root.
+
+---
+
+### 3) Cost guardrails
+1. Billing preferences:
+   - Enable AWS Free Tier usage alerts
+   - Add additional email recipients (optional)
+2. Budgets:
+   - Create monthly cost budget (example: $25)
+   - Alert thresholds: 50%, 80%, 100% (Actual + Forecast)
+3. Optional: Cost Anomaly Detection
+   - Create monitor (overall account)
+   - Create alert subscription (email)
+
+**Done when:** you will get alerts before spending gets out of control.
+
+---
+
+### 4) CloudTrail audit logging
+1. Create a CloudTrail trail:
+   - Multi-Region
+   - Management events (read/write)
+   - Store logs in a dedicated S3 bucket
+   - Enable log file validation
+2. Add S3 lifecycle policy for retention/cost control (optional but recommended)
+
+**Done when:** CloudTrail shows logging is active and S3 bucket is receiving logs.
+
+---
+
+### 5) Tagging standard (starter)
+Create and follow this baseline:
+- Project=CloudJourney
+- Env=dev
+- Owner=<yourname>
+- CostCenter=Learning
+
+---
+
+## Verification checklist
+- [ ] Root MFA enabled
+- [ ] Root has no access keys
+- [ ] Identity Center login works for daily access
+- [ ] Free Tier alerts enabled
+- [ ] Monthly budget + alerts created
+- [ ] CloudTrail multi-Region trail active
+
+---
+
+## Cost notes
+- Budgets and alerts are low cost, but *not always free* depending on features.
+- CloudTrail management event logging to S3 is typically low cost (S3 storage is the main factor).
+- Avoid enabling data events until you actually need them.
+
+---
+
+## Troubleshooting
+- Not receiving budget alerts? Confirm any SNS subscription emails if your budget uses SNS notifications.
+- Can’t see billing settings as your daily user? Some billing/account settings may require root or specific billing permissions.
+
+---
+
+## Next episode
+EP02 — Deploy a simple “business front door” (S3 + CloudFront + HTTPS + domain), then automate it with Terraform.
